@@ -130,6 +130,31 @@ class MaibCheckoutApi
     }
 
     /**
+     * Sends a request to the cancel checkout endpoint.
+     *
+     * @param string $id The checkout id.
+     * @param string $token The authentication token.
+     * @throws RequestValidationException if the request fails.
+     */
+    public function cancelCheckout($id, $token)
+    {
+        try
+        {
+            self::validateIdParam($id);
+            self::validateAccessToken($token);
+
+            $endpoint = str_replace("{Id}", $id, MaibCheckoutSdk::CANCEL_CHECKOUT);
+
+            return $this->sendRequestPost($endpoint, [], $token);
+        }
+        catch(RequestValidationException $e)
+        {
+            error_log('Invalid request: ' . $e->getMessage());
+            throw new RequestValidationException('Invalid request: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Sends a request to the get payment by id endpoint.
      *
      * @param string $id The parameters for the request.

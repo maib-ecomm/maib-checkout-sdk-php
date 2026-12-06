@@ -294,6 +294,33 @@ else{
 ```
 
 ---
+
+### 7) Cancel Checkout (`cancelCheckout`)
+
+> A cancelled checkout can no longer be paid (its status becomes `Cancelled`).
+
+```php
+$checkoutId = '5c99c642-3aa2-486b-9b64-d62e9c7f8b5r';
+
+// Get token
+$auth = MaibCheckoutAuthRequest::create($baseUrl)->generateToken(CLIENT_ID, CLIENT_SECRET);
+$token = $auth->accessToken;
+
+// Cancel checkout
+$cancelResponse = MaibCheckoutApiRequest::create($baseUrl)->cancelCheckout($checkoutId, $token);
+
+if (isset($cancelResponse->ok) && $cancelResponse->ok){
+    $jsonData = json_encode($cancelResponse->result); // {"checkoutId": "...", "status": "Cancelled"}
+    echo $jsonData;
+}
+else{
+    foreach ($cancelResponse->errors as $error) {
+        echo $error->errorCode . ": " . $error->errorMessage;
+    }
+}
+```
+
+---
 ## Callback URL: signature verification (example)
 
 To validate notification signature you need `SIGNATURE_KEY`.
