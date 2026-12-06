@@ -175,12 +175,12 @@ class MaibCheckoutSdk
 
         if (curl_errno($ch)) {
             $errorMessage = "An error occurred: " . curl_error($ch);
-            curl_close($ch);
+            self::closeCurl($ch);
             throw new ClientException($errorMessage);
         }
 
         $statusCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+        self::closeCurl($ch);
 
         if ($statusCode >= 500) {
             $errorMessage = $this->getErrorMessage($response, $statusCode);
@@ -197,14 +197,20 @@ class MaibCheckoutSdk
             );
         }
 
-        // Debugging statement to log the request and response
-        error_log(
-            "Request: $method $url " .
-                json_encode($data) .
-                " Response: $response"
-        );
-
         return $decodedResponse;
+    }
+
+    /**
+     * Closes the cURL handle on PHP < 8.0; since PHP 8.0 curl_close() has no effect,
+     * and since PHP 8.5 it is deprecated.
+     *
+     * @param resource|\CurlHandle $ch The cURL handle.
+     */
+    private static function closeCurl($ch)
+    {
+        if (PHP_VERSION_ID < 80000) {
+            curl_close($ch);
+        }
     }
 
     /**
