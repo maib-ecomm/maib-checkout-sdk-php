@@ -197,13 +197,6 @@ class MaibCheckoutSdk
             );
         }
 
-        // Debugging statement to log the request and response
-        error_log(
-            "Request: $method $url " .
-                json_encode($data) .
-                " Response: $response"
-        );
-
         return $decodedResponse;
     }
 
